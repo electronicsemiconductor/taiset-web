@@ -45,6 +45,7 @@
 
     initFilter();
     initForms();
+    sendHit();
   }
 
   /* ---------- product filter ---------- */
@@ -159,6 +160,9 @@
     run();
   }
 
+  /* ---------- API ---------- */
+  var API_BASE = 'https://api.taisetcorp.com';
+
   /* ---------- forms ---------- */
   function initForms() {
     document.querySelectorAll('form[data-demo]').forEach(function (f) {
@@ -172,6 +176,47 @@
         f.reset();
       });
     });
+
+    document.querySelectorAll('form[data-api]').forEach(function (f) {
+      f.addEventListener('submit', function (e) {
+        e.preventDefault();
+        var ep = f.getAttribute('data-api');
+        var okEl = document.querySelector('#' + (f.getAttribute('data-ok') || 'ok'));
+        var data = {};
+        new FormData(f).forEach(function (v, k) { data[k] = v; });
+        data.page = location.pathname;
+        var btn = f.querySelector('button[type=submit]');
+        if (btn) btn.disabled = true;
+
+        fetch(API_BASE + '/api/' + ep, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(data)
+        }).then(function (r) {
+          return r.json().catch(function () { return {}; }).then(function (j) { return { ok: r.ok, j: j }; });
+        }).then(function (res) {
+          if (btn) btn.disabled = false;
+          if (!res.ok) { alert((res.j && res.j.error) || 'Submission failed'); return; }
+          if (okEl) {
+            okEl.classList.add('show');
+            okEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          }
+          f.reset();
+        }).catch(function () {
+          if (btn) btn.disabled = false;
+          alert('Could not send — please email sales@taisetcorp.com');
+        });
+      });
+    });
+  }
+
+  /* ---------- page-view beacon (soft-fail) ---------- */
+  function sendHit() {
+    try {
+      if (location.protocol === 'file:' || !navigator.sendBeacon) return;
+      var body = JSON.stringify({ page: location.pathname + location.search, ref: document.referrer || '', ua: navigator.userAgent });
+      navigator.sendBeacon(API_BASE + '/api/hit', new Blob([body], { type: 'application/json' }));
+    } catch (e) {}
   }
 
   if (document.readyState === 'loading') {
