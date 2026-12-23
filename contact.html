@@ -105,30 +105,30 @@
   </div>
 
   <div class="formwrap">
-    <form class="form" data-demo="ok" style="border-top:2px solid var(--k)">
+    <form class="form" data-api="inquiry" data-ok="ok" style="border-top:2px solid var(--k)">
       <div class="field">
         <label data-en="Company" data-zh="公司名稱">Company <span class="req">*</span></label>
-        <input type="text" required data-ph-en="Acme Electronics Ltd." data-ph-zh="○○電子公司">
+        <input name="company" type="text" required data-ph-en="Acme Electronics Ltd." data-ph-zh="○○電子公司">
       </div>
       <div class="field">
         <label data-en="Contact name" data-zh="聯絡人">Contact name <span class="req">*</span></label>
-        <input type="text" required data-ph-en="Full name" data-ph-zh="姓名">
+        <input name="name" type="text" required data-ph-en="Full name" data-ph-zh="姓名">
       </div>
       <div class="field">
         <label data-en="Business email" data-zh="公司信箱">Business email <span class="req">*</span></label>
-        <input type="email" required data-ph-en="name@company.com" data-ph-zh="name@company.com">
+        <input name="email" type="email" required data-ph-en="name@company.com" data-ph-zh="name@company.com">
       </div>
       <div class="field">
         <label data-en="Phone" data-zh="電話">Phone</label>
-        <input type="tel" data-ph-en="+886 3 000 0000" data-ph-zh="+886 3 000 0000">
+        <input name="phone" type="tel" data-ph-en="+886 3 000 0000" data-ph-zh="+886 3 000 0000">
       </div>
       <div class="field">
         <label data-en="Country / region" data-zh="國家 / 地區">Country / region</label>
-        <input type="text" data-ph-en="Taiwan" data-ph-zh="台灣">
+        <input name="country" type="text" data-ph-en="Taiwan" data-ph-zh="台灣">
       </div>
       <div class="field">
         <label data-en="Application" data-zh="應用領域">Application</label>
-        <select>
+        <select name="application">
           <option data-en="Select…" data-zh="請選擇…">Select…</option>
           <option data-en="Automotive" data-zh="車用電子">Automotive</option>
           <option data-en="Industrial" data-zh="工業控制">Industrial</option>
@@ -141,7 +141,7 @@
       </div>
       <div class="field">
         <label data-en="Product family" data-zh="產品類別">Product family</label>
-        <select>
+        <select name="family">
           <option data-en="Not sure yet" data-zh="尚未確定">Not sure yet</option>
           <option data-en="Quartz Crystal Units" data-zh="石英晶體">Quartz Crystal Units</option>
           <option data-en="Clock Oscillators" data-zh="時脈振盪器">Clock Oscillators</option>
@@ -153,25 +153,25 @@
       </div>
       <div class="field">
         <label data-en="Frequency" data-zh="頻率">Frequency</label>
-        <input type="text" data-ph-en="e.g. 26.000 MHz / 32.768 kHz" data-ph-zh="例：26.000 MHz / 32.768 kHz">
+        <input name="frequency" type="text" data-ph-en="e.g. 26.000 MHz / 32.768 kHz" data-ph-zh="例：26.000 MHz / 32.768 kHz">
       </div>
       <div class="field">
         <label data-en="Package size" data-zh="封裝尺寸">Package size</label>
-        <input type="text" data-ph-en="e.g. 3.2 × 2.5 mm" data-ph-zh="例：3.2 × 2.5 mm">
+        <input name="package" type="text" data-ph-en="e.g. 3.2 × 2.5 mm" data-ph-zh="例：3.2 × 2.5 mm">
       </div>
       <div class="field">
         <label data-en="Tolerance / stability" data-zh="精度 / 穩定度">Tolerance / stability</label>
-        <input type="text" data-ph-en="e.g. ±10 ppm over −40 ~ +105 °C" data-ph-zh="例：−40 ~ +105 °C 內 ±10 ppm">
+        <input name="tolerance" type="text" data-ph-en="e.g. ±10 ppm over −40 ~ +105 °C" data-ph-zh="例：−40 ~ +105 °C 內 ±10 ppm">
       </div>
       <div class="field">
         <label data-en="Annual volume" data-zh="年用量">Annual volume</label>
-        <input type="text" data-ph-en="e.g. 120,000 pcs" data-ph-zh="例：120,000 顆">
+        <input name="volume" type="text" data-ph-en="e.g. 120,000 pcs" data-ph-zh="例：120,000 顆">
       </div>
       <div class="field full">
         <label data-en="Additional requirements" data-zh="其他需求">Additional requirements</label>
-        <textarea data-ph-en="Qualification level, PPAP requirement, target price, schedule, existing part number being replaced…" data-ph-zh="認證等級、PPAP 需求、目標價格、時程、預計取代的既有料號…"></textarea>
+        <textarea name="message" data-ph-en="Qualification level, PPAP requirement, target price, schedule, existing part number being replaced…" data-ph-zh="認證等級、PPAP 需求、目標價格、時程、預計取代的既有料號…"></textarea>
       </div>
-      <div class="fnote" data-en="This is a demonstration form — nothing is transmitted. In production it submits to your CRM or mail endpoint." data-zh="此為示範表單，不會實際送出。正式上線時將提交至您的 CRM 或郵件端點。">This is a demonstration form — nothing is transmitted. In production it submits to your CRM or mail endpoint.</div>
+      <div class="fnote" data-en="Submitting sends your enquiry to our sales team. A named engineer replies within one business day." data-zh="送出後將傳送給我們的業務團隊，具名工程師會於一個工作天內回覆。">This is a demonstration form — nothing is transmitted. In production it submits to your CRM or mail endpoint.</div>
       <div class="formfoot">
         <p data-en="By submitting you agree to be contacted about this enquiry. We do not share enquiry data with third parties." data-zh="送出即表示同意就本次詢問與您聯繫。我們不會將詢問資料提供給第三方。">By submitting you agree to be contacted about this enquiry. We do not share enquiry data with third parties.</p>
         <button type="submit" class="btn" data-en="Send Enquiry" data-zh="送出詢問">Send Enquiry</button>
