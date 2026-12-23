@@ -11,6 +11,49 @@
   if (!D) return;
 
   var P = D.products, META = D.meta, CATS = D.cats, PKGS = D.pkgs;
+  var API_BASE = (window.TAISET_API_BASE || 'https://api.taisetcorp.com').replace(/\/+$/, '');
+
+  /* pull live catalogue from taiset-api (falls back to static data.js) */
+  function rebuildMeta() {
+    var cc = {}, pc = {}, pcats = {};
+    P.forEach(function (p) {
+      cc[p.c] = (cc[p.c] || 0) + 1;
+      pc[p.p] = (pc[p.p] || 0) + 1;
+      (pcats[p.p] = pcats[p.p] || {})[p.c] = 1;
+    });
+    CATS.forEach(function (c) { c.n = cc[c.k] || 0; });
+    PKGS = Object.keys(pc).map(function (k) {
+      var first = P.filter(function (p) { return p.p === k; })[0];
+      return { n: k, c: pc[k], cats: Object.keys(pcats[k]), img: first ? first.img : '' };
+    }).sort(function (a, b) { return b.c - a.c; });
+    META.total = P.length;
+    var fms = P.map(function (p) { return p.fm; }).filter(function (v) { return v !== null && v !== undefined; });
+    if (fms.length) { META.fmin = Math.min.apply(null, fms); META.fmax = Math.max.apply(null, fms); }
+  }
+
+  function loadRemote() {
+    if (typeof fetch !== 'function') return Promise.resolve(false);
+    var ctl = null, timer = null;
+    try {
+      ctl = new AbortController();
+      timer = setTimeout(function () { ctl.abort(); }, 6000);
+    } catch (e) {}
+    return fetch(API_BASE + '/api/products', ctl ? { signal: ctl.signal } : {})
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (j) {
+        clearTimeout(timer);
+        if (!j || !Array.isArray(j.products) || !j.products.length) return false;
+        var cleaned = j.products.map(function (x) {
+          return { m: x.m, p: x.p, c: x.c, t: x.t || '', f: x.f || '', fm: x.fm, tol: x.tol, cl: x.cl,
+                   sta: x.sta, esr: x.esr, tmin: x.tmin, tmax: x.tmax, vdd: x.vdd || '',
+                   price: x.price || '', d: x.d || '', img: x.img || '' };
+        });
+        D.products = cleaned; P = cleaned;
+        rebuildMeta();
+        return true;
+      })
+      .catch(function () { clearTimeout(timer); return false; });
+  }
   var LANG = (function () {
     try { return localStorage.getItem('taiset-lang') || 'en'; } catch (e) { return 'en'; }
   })();
@@ -428,6 +471,8 @@
         renderAll();
       };
     }
+
+    return { rerender: function () { state.page = 1; renderPanel(); renderAll(); } };
   }
 
   /* ---------- products overview ---------- */
@@ -477,12 +522,20 @@
     if (typeof prev === 'function') {
       window.setLang = function (l) { prev(l); LANG = l; renderOverview(); };
     }
+    return renderOverview;
   }
 
   function boot() {
+    var isDetail = !!document.getElementById('pdetail');
     var ctx = initDetail();
-    if (!ctx) initFinder();
-    initOverview();
+    var finder = isDetail ? null : initFinder();
+    var ov = initOverview();
+    loadRemote().then(function (ok) {
+      if (!ok) return;
+      if (isDetail) { initDetail(); return; }
+      if (finder) finder.rerender();
+      if (typeof ov === 'function') ov();
+    });
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
